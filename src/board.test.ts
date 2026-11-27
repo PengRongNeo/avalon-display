@@ -8,6 +8,7 @@ import {
   pushHistory,
   saveBoard,
   teamSizes,
+  twoFailsRequired,
   type BoardState,
 } from './board'
 
@@ -35,8 +36,10 @@ function memoryStorage(): Storage {
   }
 }
 
-describe('official 7–10 player tableau', () => {
+describe('official 5–10 player tableau', () => {
   it('sets quest team sizes', () => {
+    expect(teamSizes(5)).toEqual([2, 3, 2, 3, 3])
+    expect(teamSizes(6)).toEqual([2, 3, 4, 3, 4])
     expect(teamSizes(7)).toEqual([2, 3, 3, 4, 4])
     expect(teamSizes(8)).toEqual([3, 4, 4, 5, 5])
     expect(teamSizes(9)).toEqual([3, 4, 4, 5, 5])
@@ -44,10 +47,19 @@ describe('official 7–10 player tableau', () => {
   })
 
   it('sets the number of Minions of Mordred', () => {
+    expect(minionCount(5)).toBe(2)
+    expect(minionCount(6)).toBe(2)
     expect(minionCount(7)).toBe(3)
     expect(minionCount(8)).toBe(3)
     expect(minionCount(9)).toBe(3)
     expect(minionCount(10)).toBe(4)
+  })
+
+  it('requires two fails on quest 4 only from 7 players', () => {
+    expect(twoFailsRequired(5)).toBe(false)
+    expect(twoFailsRequired(6)).toBe(false)
+    expect(twoFailsRequired(7)).toBe(true)
+    expect(twoFailsRequired(10)).toBe(true)
   })
 })
 
@@ -91,7 +103,7 @@ describe('persistence', () => {
     const storage = memoryStorage()
     storage.setItem(
       'avalon.board.v1',
-      JSON.stringify({ version: 1, state: { players: 5, tokens: [], names: [] }, past: [] }),
+      JSON.stringify({ version: 1, state: { players: 4, tokens: [], names: [] }, past: [] }),
     )
     expect(loadBoard(storage).state.players).toBe(7)
   })

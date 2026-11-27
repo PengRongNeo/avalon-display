@@ -10,12 +10,13 @@ import {
   pushHistory,
   saveBoard,
   teamSizes,
+  twoFailsRequired,
   type BoardState,
   type PlayerCount,
   type VoteMark,
 } from './board'
 
-const PLAYER_COUNTS: PlayerCount[] = [7, 8, 9, 10]
+const PLAYER_COUNTS: PlayerCount[] = [5, 6, 7, 8, 9, 10]
 const ROMAN = ['I', 'II', 'III', 'IV', 'V']
 
 const saved = loadBoard(localStorage)
@@ -28,6 +29,7 @@ let nameBaseline: BoardState | null = null
 
 const sizes = computed(() => teamSizes(state.value.players))
 const minions = computed(() => minionCount(state.value.players))
+const twoFails = computed(() => twoFailsRequired(state.value.players))
 
 watch(
   [state, past],
@@ -134,7 +136,7 @@ document.addEventListener('fullscreenchange', () => {
 function questLabel(index: number): string {
   const token = state.value.tokens[index]
   const result = token === 'good' ? 'Good token' : token === 'evil' ? 'Evil token' : 'no token'
-  const fails = index === 3 ? ', two fails required' : ''
+  const fails = index === 3 && twoFails.value ? ', two fails required' : ''
   return `Quest ${index + 1}, team of ${sizes.value[index]}, ${result}${fails}. Click to change the token.`
 }
 </script>
@@ -188,7 +190,7 @@ function questLabel(index: number): string {
       <section class="quests" aria-label="Quests">
         <article v-for="(size, index) in sizes" :key="ROMAN[index]" class="quest">
           <div class="ribbon-slot">
-            <p v-if="index === 3" class="ribbon">Two Fails Required</p>
+            <p v-if="index === 3 && twoFails" class="ribbon">Two Fails Required</p>
           </div>
 
           <button

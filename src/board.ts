@@ -1,4 +1,4 @@
-export type PlayerCount = 7 | 8 | 9 | 10
+export type PlayerCount = 5 | 6 | 7 | 8 | 9 | 10
 export type Token = 'good' | 'evil' | null
 export type VoteMark = 1 | 2 | 3 | 4 | 5 | null
 
@@ -21,6 +21,8 @@ const QUEST_COUNT = 5
 const HISTORY_LIMIT = 40
 
 const TEAM_SIZES: Record<PlayerCount, readonly number[]> = {
+  5: [2, 3, 2, 3, 3],
+  6: [2, 3, 4, 3, 4],
   7: [2, 3, 3, 4, 4],
   8: [3, 4, 4, 5, 5],
   9: [3, 4, 4, 5, 5],
@@ -29,6 +31,8 @@ const TEAM_SIZES: Record<PlayerCount, readonly number[]> = {
 
 /** Players serving Mordred, from the official tableau. */
 const MINIONS: Record<PlayerCount, number> = {
+  5: 2,
+  6: 2,
   7: 3,
   8: 3,
   9: 3,
@@ -41,6 +45,11 @@ export function teamSizes(players: PlayerCount): readonly number[] {
 
 export function minionCount(players: PlayerCount): number {
   return MINIONS[players]
+}
+
+/** Quest 4 needs two Fail cards only at 7 or more players. */
+export function twoFailsRequired(players: PlayerCount): boolean {
+  return players >= 7
 }
 
 export function cycleToken(token: Token): Token {
@@ -70,7 +79,7 @@ export function cloneBoard(state: BoardState): BoardState {
 }
 
 function isPlayerCount(value: unknown): value is PlayerCount {
-  return value === 7 || value === 8 || value === 9 || value === 10
+  return value === 5 || value === 6 || value === 7 || value === 8 || value === 9 || value === 10
 }
 
 function isToken(value: unknown): value is Token {
